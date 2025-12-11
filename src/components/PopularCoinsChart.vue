@@ -52,7 +52,10 @@ const chartOptions = {
 const fetchChartData = async () => {
   for (const coin of topCoins.value) {
     try {
-      const response = await ChartService.getChart(coin.id, selectedCoinData.value);
+      const response = await ChartService.getChart(
+        coin.id,
+        selectedCoinData.value
+      );
 
       const chartArray = response.data?.data;
 
@@ -96,39 +99,55 @@ onMounted(() => {
 });
 
 function formatPrice(price) {
-  if (price >= 1.01) return price.toFixed(2)
+  if (price >= 1.01) return price.toFixed(2);
 
-  const [_, decimals] = price.toString().split(".")
-  if (!decimals) return price.toFixed(2)
+  const [_, decimals] = price.toString().split(".");
+  if (!decimals) return price.toFixed(2);
 
-  const firstNonZeroIndex = decimals.search(/[^0]/)
+  const firstNonZeroIndex = decimals.search(/[^0]/);
 
   if (firstNonZeroIndex >= 4) {
-    return price.toFixed(8)
+    return price.toFixed(8);
   } else if (firstNonZeroIndex >= 2) {
-    return price.toFixed(4)
+    return price.toFixed(4);
   } else {
-    return price.toFixed(2)
+    return price.toFixed(2);
   }
 }
 </script>
 
 <template>
-  <div className="bg-[#1B2028] rounded-[10px] p-[20px] w-[1000px] flex flex-wrap justify-around">
-    <h1 className="font-bold text-white w-full text-center mb-4 text-3xl">
-      Today's most popular coins chart
-    </h1>
-
-    <div v-for="coin in topCoins" :key="coin.id" className="w-[45%] mb-6">
-      <h2 class="text-white font-bold text-center mb-2">{{ coin.symbol }} Price</h2>
-      <Line
-        v-if="chartData[coin.id] && chartData[coin.id].labels.length > 0"
-        :data="chartData[coin.id]"
-        :options="chartOptions"
-      />
-      <p v-else class="text-white text-center">
-        Error fetching chart data for {{ coin.symbol }}
-      </p>
+  <div
+    className="bg-[#1B2028] rounded-[10px] p-[20px] w-[1000px] flex flex-wrap justify-around flex-column"
+  >
+    <div className="w-full flex flex-col justify-center items-center">
+      <h1 className="font-bold text-white w-full text-center mb-4 text-3xl">
+        Today's most popular coins chart
+      </h1>
+      <select
+        v-model="selectedCoinData"
+        @change="fetchChartData"
+        className="mb-4 p-2 rounded w-24"
+      >
+        <option value="1DAY">1 Day</option>
+        <option value="7DAY">7 Days</option>
+        <option value="1MTH">1 Month</option>
+      </select>
+    </div>
+    <div className="flex flex-wrap justify-around">
+      <div v-for="coin in topCoins" :key="coin.id" className="w-[45%] mb-6">
+        <h2 class="text-white font-bold text-center mb-2">
+          {{ coin.symbol }} Price
+        </h2>
+        <Line
+          v-if="chartData[coin.id] && chartData[coin.id].labels.length > 0"
+          :data="chartData[coin.id]"
+          :options="chartOptions"
+        />
+        <p v-else class="text-white text-center">
+          Error fetching chart data for {{ coin.symbol }}
+        </p>
+      </div>
     </div>
   </div>
 </template>
